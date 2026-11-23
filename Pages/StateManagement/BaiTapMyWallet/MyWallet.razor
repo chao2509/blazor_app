@@ -1,0 +1,51 @@
+@page "/my-wallet"
+@using System.Globalization
+
+@inject WalletStateService _walletStateService;
+@implements IDisposable
+
+<div class="container py-5">
+    <ModalWallet />
+
+    <div class="wallet bg-dark text-white rounded p-4 mx-auto">
+        <h2 class="text-center fw-bold">My Wallet</h2>
+        <h3 class="text-center text-warning fw-bold mt-3 mb-1">$@_walletStateService.Balance.ToString("0.00", CultureInfo.InvariantCulture)</h3>
+        <p class="text-center">Total balance</p>
+
+        <div class="text-center">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modal-wallet" @onclick="@(() => _walletStateService.OpenModal("Deposit"))">Deposit</button>
+            <button class="btn btn-danger ms-1" data-bs-toggle="modal" data-bs-target="#modal-wallet" @onclick="@(() => _walletStateService.OpenModal("Withdraw"))">Withdraw</button>
+        </div>
+
+        <h4 class="text-center mt-5 mb-3">Transaction History</h4>
+        <ul class="list-group">
+            @foreach (TransactionDTO item in _walletStateService.Transactions)
+            {
+                <li class="list-group-item d-flex justify-content-between @(item.Type == "Deposit" ? "list-group-item-success" : "list-group-item-danger")">
+                    <span>@item.Type</span>
+                    <span>$@item.Amount.ToString("0.00", CultureInfo.InvariantCulture)</span>
+                    <span>@FormatDate(item.CreatedAt)</span>
+                </li>
+            }
+        </ul>
+    </div>
+</div>
+
+
+@code {
+    protected override void OnInitialized()
+    {
+        _walletStateService.OnChange += StateHasChanged;
+    }
+
+    //19 Jan 3:00pm
+    private string FormatDate(DateTime date)
+    {
+        return date.ToString("d MMM h:mm", CultureInfo.InvariantCulture) + date.ToString("tt", CultureInfo.InvariantCulture).ToLower();
+    }
+
+    public void Dispose()
+    {
+        _walletStateService.OnChange -= StateHasChanged;
+    }
+}

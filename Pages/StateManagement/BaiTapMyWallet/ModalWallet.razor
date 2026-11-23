@@ -1,0 +1,43 @@
+@inject WalletStateService _walletStateService;
+@implements IDisposable
+
+
+
+<div class="modal fade" id="modal-wallet" tabindex="-1" aria-labelledby="modalWalletLabel" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="modalWalletLabel">@_walletStateService.ModalTitle</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <label for="amount" class="form-label">Amount</label>
+        <input type="number" class="form-control" id="amount" min="0" step="0.01"
+               @bind="_walletStateService.Amount" @bind:event="oninput" />
+        @if (_walletStateService.GetError() != "")
+        {
+            <small class="text-danger">@_walletStateService.GetError()</small>
+        }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        @* Nút OK bị disable khi số tiền không hợp lệ => modal chỉ đóng khi giao dịch thành công *@
+        <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal"
+                disabled="@(!_walletStateService.IsValid)"
+                @onclick="@_walletStateService.Submit">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        _walletStateService.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        _walletStateService.OnChange -= StateHasChanged;
+    }
+}
