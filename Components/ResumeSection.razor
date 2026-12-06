@@ -1,0 +1,17 @@
+<section class="resume-section">
+    <div class="resume-section-content">
+        @if (!string.IsNullOrEmpty(Title))
+        {
+            <h2 class="mb-5">@Title</h2>
+        }
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

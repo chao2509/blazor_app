@@ -1,3 +1,152 @@
 .wallet {
     max-width: 420px;
 }
+
+/* ===== Resume (layout ResumeLayout) ===== */
+.resume-app {
+    --bs-primary: #bd5d38;
+    --bs-primary-rgb: 189, 93, 56;
+    --bs-link-color: #bd5d38;
+    --bs-link-color-rgb: 189, 93, 56;
+    --bs-link-hover-color: #974a2d;
+    --bs-link-hover-color-rgb: 151, 74, 45;
+    --bs-body-font-family: "Muli", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--bs-body-font-family);
+    color: #6c757d;
+}
+
+.resume-app h1,
+.resume-app h2,
+.resume-app h3,
+.resume-app h4,
+.resume-app h5,
+.resume-app h6 {
+    text-transform: uppercase;
+    color: #343a40;
+}
+
+.resume-app h1 {
+    line-height: 1;
+}
+
+.resume-app p.lead {
+    font-size: 1.15rem;
+    font-weight: 400;
+}
+
+.resume-app .subheading {
+    font-family: "Saira Extra Condensed", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 1.5rem;
+}
+
+.resume-content {
+    padding: 3.375rem 0 0 0;
+}
+
+#sideNav {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+#sideNav .navbar-nav .nav-item .nav-link {
+    font-weight: 800;
+    letter-spacing: 0.05rem;
+    text-transform: uppercase;
+}
+
+#sideNav .navbar-nav .nav-item .nav-link.active {
+    color: #fff;
+}
+
+.social-icons .social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.5rem;
+    width: 3.5rem;
+    background-color: #495057;
+    color: #fff;
+    border-radius: 100%;
+    font-size: 1.5rem;
+    margin-right: 1.5rem;
+    text-decoration: none;
+}
+
+.social-icons .social-icon:last-child {
+    margin-right: 0;
+}
+
+.social-icons .social-icon:hover {
+    background-color: #bd5d38;
+}
+
+.dev-icons {
+    font-size: 3rem;
+}
+
+section.resume-section {
+    display: flex;
+    align-items: center;
+    padding: 5rem 1rem;
+    max-width: 75rem;
+}
+
+section.resume-section .resume-section-content {
+    width: 100%;
+}
+
+@media (min-width: 768px) {
+    section.resume-section {
+        min-height: 100vh;
+    }
+}
+
+@media (min-width: 992px) {
+    .resume-content {
+        padding: 0 0 0 17rem;
+    }
+
+    section.resume-section {
+        padding: 5rem 3rem;
+    }
+
+    #sideNav {
+        padding-left: 0;
+        padding-right: 0;
+        text-align: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        width: 17rem;
+        height: 100vh;
+    }
+
+    #sideNav .navbar-brand {
+        display: flex;
+        margin: auto auto 0;
+        padding: 0.5rem;
+    }
+
+    #sideNav .navbar-brand .img-profile {
+        max-width: 10rem;
+        max-height: 10rem;
+        border: 0.5rem solid rgba(255, 255, 255, 0.2);
+    }
+
+    #sideNav .navbar-collapse {
+        display: flex;
+        align-items: flex-start;
+        flex-grow: 0;
+        width: 100%;
+        margin-bottom: auto;
+    }
+
+    #sideNav .navbar-collapse .navbar-nav {
+        flex-direction: column;
+        width: 100%;
+    }
+}

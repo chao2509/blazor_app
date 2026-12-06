@@ -1,0 +1,32 @@
+@page "/education"
+@layout ResumeLayout
+
+<PageTitle>Education</PageTitle>
+
+<ResumeSection Title="Education">
+    @for (int i = 0; i < _educations.Count; i++)
+    {
+        <TimelineItem Item="_educations[i]" IsLast="@(i == _educations.Count - 1)" />
+    }
+</ResumeSection>
+
+@code {
+    private readonly List<ResumeItemDTO> _educations = new()
+    {
+        new ResumeItemDTO
+        {
+            Title = "University of Colorado Boulder",
+            SubTitle = "Bachelor of Science",
+            Detail = "Computer Science - Web Development Track",
+            Description = "GPA: 3.23",
+            Period = "August 2006 - May 2010"
+        },
+        new ResumeItemDTO
+        {
+            Title = "James Buchanan High School",
+            SubTitle = "Technology Magnet Program",
+            Description = "GPA: 3.56",
+            Period = "August 2002 - May 2006"
+        },
+    };
+}
