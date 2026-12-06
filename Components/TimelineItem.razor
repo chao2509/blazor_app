@@ -1,0 +1,22 @@
+<div class="d-flex flex-column flex-md-row justify-content-between @(IsLast ? "" : "mb-5")">
+    <div class="flex-grow-1">
+        <h3 class="mb-0">@Item.Title</h3>
+        <div class="subheading mb-3">@Item.SubTitle</div>
+        @if (!string.IsNullOrEmpty(Item.Detail))
+        {
+            <div>@Item.Detail</div>
+        }
+        <p>@Item.Description</p>
+    </div>
+    <div class="flex-shrink-0">
+        <span class="text-primary">@Item.Period</span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ResumeItemDTO Item { get; set; } = new();
+
+    [Parameter]
+    public bool IsLast { get; set; }
+}

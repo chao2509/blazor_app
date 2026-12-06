@@ -1,0 +1,41 @@
+@page "/skills"
+@layout ResumeLayout
+
+<PageTitle>Skills</PageTitle>
+
+<ResumeSection Title="Skills">
+    <div class="subheading mb-3">Programming Languages & Tools</div>
+    <ul class="list-inline dev-icons">
+        @foreach (string icon in _devIcons)
+        {
+            <li class="list-inline-item"><i class="fab @icon"></i></li>
+        }
+    </ul>
+
+    <div class="subheading mb-3">Workflow</div>
+    <ul class="fa-ul mb-0">
+        @foreach (string item in _workflows)
+        {
+            <li>
+                <span class="fa-li"><i class="fas fa-check"></i></span>
+                @item
+            </li>
+        }
+    </ul>
+</ResumeSection>
+
+@code {
+    private readonly string[] _devIcons =
+    {
+        "fa-html5", "fa-css3-alt", "fa-js-square", "fa-angular", "fa-react", "fa-node-js",
+        "fa-sass", "fa-less", "fa-wordpress", "fa-gulp", "fa-grunt", "fa-npm"
+    };
+
+    private readonly string[] _workflows =
+    {
+        "Mobile-First, Responsive Design",
+        "Cross Browser Testing & Debugging",
+        "Cross Functional Teams",
+        "Agile Development & Scrum"
+    };
+}
