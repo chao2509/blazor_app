@@ -6,6 +6,7 @@
 .resume-app {
     --bs-primary: #bd5d38;
     --bs-primary-rgb: 189, 93, 56;
+    --resume-header-height: 3.5rem;
     --bs-link-color: #bd5d38;
     --bs-link-color-rgb: 189, 93, 56;
     --bs-link-hover-color: #974a2d;
@@ -41,8 +42,24 @@
     font-size: 1.5rem;
 }
 
+.resume-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1031;
+}
+
+.resume-header .navbar {
+    min-height: var(--resume-header-height);
+}
+
 .resume-content {
-    padding: 3.375rem 0 0 0;
+    padding: calc(var(--resume-header-height) + 3.375rem) 0 0 0;
+}
+
+#sideNav {
+    top: var(--resume-header-height);
 }
 
 #sideNav {
@@ -105,7 +122,7 @@ section.resume-section .resume-section-content {
 
 @media (min-width: 992px) {
     .resume-content {
-        padding: 0 0 0 17rem;
+        padding: var(--resume-header-height) 0 0 17rem;
     }
 
     section.resume-section {
@@ -117,12 +134,12 @@ section.resume-section .resume-section-content {
         padding-right: 0;
         text-align: center;
         position: fixed;
-        top: 0;
+        top: var(--resume-header-height);
         left: 0;
         display: flex;
         flex-direction: column;
         width: 17rem;
-        height: 100vh;
+        height: calc(100vh - var(--resume-header-height));
     }
 
     #sideNav .navbar-brand {
