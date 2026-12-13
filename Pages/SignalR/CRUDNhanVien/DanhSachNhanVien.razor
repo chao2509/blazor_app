@@ -1,0 +1,190 @@
+@page "/nhan-vien"
+@using System.Globalization
+@using Microsoft.AspNetCore.SignalR.Client
+@using blazor_app.Hubs
+@inject NavigationManager _nav
+@implements IAsyncDisposable
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h4 class="mb-0">Danh sách nhân viên</h4>
+        <div class="d-flex align-items-center gap-3">
+            @if (_online > 0)
+            {
+                <span class="badge text-bg-success">Đang có @_online người online</span>
+            }
+            <NavLink class="btn btn-primary btn-sm" href="/them-nhan-vien">Thêm nhân viên</NavLink>
+        </div>
+    </div>
+
+    @if (_reconnecting)
+    {
+        <div class="alert alert-warning">Đang kết nối lại…</div>
+    }
+    @if (_error is not null)
+    {
+        <div class="alert alert-danger">@_error</div>
+    }
+
+    <div class="row g-2 mb-3">
+        <div class="col-sm-6 col-md-4">
+            <input class="form-control" placeholder="Tìm theo tên" aria-label="Tìm theo tên"
+                   @bind="_tuKhoa" @bind:event="oninput" />
+        </div>
+        <div class="col-sm-4 col-md-3">
+            <select class="form-select" aria-label="Lọc theo xếp loại" @bind="_locXepLoai">
+                <option value="">Tất cả xếp loại</option>
+                <option>Xuất sắc</option>
+                <option>Giỏi</option>
+                <option>Khá</option>
+                <option>Trung bình</option>
+            </select>
+        </div>
+    </div>
+
+    @if (_danhSach is null)
+    {
+        <p>Đang tải...</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên nhân viên</th>
+                        <th>Chức vụ</th>
+                        <th class="text-end">Hệ số</th>
+                        <th class="text-end">Lương cơ bản</th>
+                        <th class="text-end">Giờ làm</th>
+                        <th class="text-end">Tổng lương</th>
+                        <th>Xếp loại</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var nv in DanhSachLoc)
+                    {
+                        <tr @key="nv">
+                            <td>@nv.MaNhanVien</td>
+                            <td>@nv.TenNhanVien</td>
+                            <td>@nv.ChucVu</td>
+                            <td class="text-end">@nv.HeSoChucVu</td>
+                            <td class="text-end">@DinhDangTien(nv.LuongCoBan ?? 0)</td>
+                            <td class="text-end">@nv.SoGioLamTrongThang</td>
+                            <td class="text-end">@DinhDangTien(TongLuong(nv))</td>
+                            <td>@XepLoai(nv)</td>
+                            <td class="text-end text-nowrap">
+                                <NavLink class="btn btn-outline-primary btn-sm"
+                                         href="@($"/sua-nhan-vien/{nv.MaNhanVien}")">Sửa</NavLink>
+                                @if (_maDangXoa == nv.MaNhanVien)
+                                {
+                                    <button class="btn btn-danger btn-sm"
+                                            @onclick="() => Xoa(nv.MaNhanVien)">Chắc chắn xoá?</button>
+                                    <button class="btn btn-light btn-sm"
+                                            @onclick="() => _maDangXoa = null">Huỷ</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-outline-danger btn-sm"
+                                            @onclick="() => _maDangXoa = nv.MaNhanVien">Xoá</button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+
+    private static readonly CultureInfo _viVN = new("vi-VN");
+
+    private HubConnection? _hub;
+    private NhanVienWSDTO[]? _danhSach;
+    private int? _maDangXoa;
+    private int _online;
+    private bool _reconnecting;
+    private string? _error;
+    private string _tuKhoa = "";
+    private string _locXepLoai = "";
+
+    private IEnumerable<NhanVienWSDTO> DanhSachLoc => (_danhSach ?? [])
+        .Where(nv => (nv.TenNhanVien ?? "").Contains(_tuKhoa.Trim(), StringComparison.CurrentCultureIgnoreCase))
+        .Where(nv => _locXepLoai == "" || XepLoai(nv) == _locXepLoai);
+
+    private static double TongLuong(NhanVienWSDTO nv) => (nv.LuongCoBan ?? 0) * nv.HeSoChucVu;
+
+    private static string DinhDangTien(double soTien) => $"{soTien.ToString("N0", _viVN)} đ";
+
+    private static string XepLoai(NhanVienWSDTO nv) => nv.SoGioLamTrongThang switch
+    {
+        >= 120 => "Xuất sắc",
+        >= 100 => "Giỏi",
+        >= 80 => "Khá",
+        _ => "Trung bình",
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _hub = new HubConnectionBuilder()
+            .WithUrl(_nav.ToAbsoluteUri("/nhanvien-hub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        _hub.On<NhanVienWSDTO[]>(NhanVienEvents.ReceiveAll, ds => CapNhat(() => _danhSach = ds));
+        _hub.On<int>(NhanVienEvents.OnlineCount, count => CapNhat(() => _online = count));
+        _hub.Reconnecting += _ => CapNhat(() => _reconnecting = true);
+        _hub.Reconnected += async _ =>
+        {
+            await CapNhat(() => _reconnecting = false);
+            await TaiDanhSach();
+        };
+
+        await TaiDanhSach();
+    }
+
+    private async Task TaiDanhSach()
+    {
+        try
+        {
+            if (_hub!.State == HubConnectionState.Disconnected) await _hub.StartAsync();
+            await _hub.InvokeAsync("GetAllNhanVien");
+        }
+        catch (Exception ex)
+        {
+            await CapNhat(() => _error = $"Không tải được danh sách: {ex.Message}");
+        }
+    }
+
+    private async Task Xoa(int ma)
+    {
+        _maDangXoa = null;
+        _error = null;
+        try
+        {
+            await _hub!.InvokeAsync("DeleteNhanVien", ma);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Không xoá được: {ex.Message}";
+        }
+    }
+
+    // Sự kiện SignalR chạy ngoài luồng render nên phải đi qua InvokeAsync
+    private Task CapNhat(Action thayDoi) => InvokeAsync(() =>
+    {
+        thayDoi();
+        StateHasChanged();
+    });
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hub is not null) await _hub.DisposeAsync();
+    }
+}

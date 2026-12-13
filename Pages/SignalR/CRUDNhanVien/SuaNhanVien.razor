@@ -1,0 +1,156 @@
+@page "/sua-nhan-vien/{Ma:int}"
+@using Microsoft.AspNetCore.SignalR.Client
+@using blazor_app.Hubs
+@inject NavigationManager _nav
+@implements IAsyncDisposable
+
+<div class="container py-5">
+    <div class="card shadow-sm form-card mx-auto">
+        <div class="card-body p-4">
+            <h4 class="text-center mb-4">Sửa nhân viên @Ma</h4>
+
+            @if (_reconnecting)
+            {
+                <div class="alert alert-warning">Đang kết nối lại…</div>
+            }
+            @if (_daBiXoa)
+            {
+                <div class="alert alert-danger">Nhân viên này đã bị xoá.</div>
+            }
+            @if (_error is not null)
+            {
+                <div class="alert alert-danger">@_error</div>
+            }
+
+            @if (_khongTimThay)
+            {
+                <div class="alert alert-warning">Không tìm thấy nhân viên.</div>
+                <NavLink class="btn btn-light" href="/nhan-vien">Quay lại</NavLink>
+            }
+            else if (_nv is null)
+            {
+                <p>Đang tải...</p>
+            }
+            else
+            {
+                <EditForm Model="_nv" OnValidSubmit="CapNhatNhanVien">
+                    <DataAnnotationsValidator />
+                    <NhanVienFields Model="_nv" MaReadOnly="true" OnChanged="GuiBanNhap" />
+
+                    <button type="submit" class="btn btn-primary" disabled="@(_daBiXoa || _dangGui)">Cập nhật</button>
+                    <NavLink class="btn btn-light" href="/nhan-vien">Quay lại</NavLink>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+
+    [Parameter]
+    public int Ma { get; set; }
+
+    private HubConnection? _hub;
+    private NhanVienWSDTO? _nv;
+    private bool _khongTimThay;
+    private bool _daBiXoa;
+    private bool _dangGui;
+    private bool _reconnecting;
+    private string? _error;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _hub = new HubConnectionBuilder()
+            .WithUrl(_nav.ToAbsoluteUri("/nhanvien-hub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        // Hub gửi cho tất cả (Clients.All) nên mỗi trang tự lọc theo mã của mình
+        _hub.On<NhanVienWSDTO>(NhanVienEvents.Receive, data => CapNhat(() =>
+        {
+            if (data.MaNhanVien == Ma) NhanDuLieu(data);
+        }));
+
+        _hub.On<string, NhanVienWSDTO>(NhanVienEvents.ReceiveEditing, (connId, data) => CapNhat(() =>
+        {
+            // Bỏ qua bản nháp của chính mình, nếu không chữ sẽ bị nhảy khi gõ nhanh
+            if (connId == _hub.ConnectionId || data.MaNhanVien != Ma) return;
+            NhanDuLieu(data);
+        }));
+
+        _hub.On<int>(NhanVienEvents.NotFound, ma => CapNhat(() =>
+        {
+            if (ma == Ma) _khongTimThay = true;
+        }));
+
+        _hub.On<int>(NhanVienEvents.Deleted, ma => CapNhat(() =>
+        {
+            if (ma == Ma) _daBiXoa = true;
+        }));
+
+        _hub.Reconnecting += _ => CapNhat(() => _reconnecting = true);
+        _hub.Reconnected += _ => CapNhat(() => _reconnecting = false);
+
+        try
+        {
+            await _hub.StartAsync();
+            await _hub.InvokeAsync("GetNhanVienById", Ma);
+        }
+        catch (Exception ex)
+        {
+            await CapNhat(() => _error = $"Không tải được nhân viên: {ex.Message}");
+        }
+    }
+
+    private void NhanDuLieu(NhanVienWSDTO data)
+    {
+        if (_nv is null) _nv = data;
+        else _nv.CopyFrom(data);
+    }
+
+    private async Task GuiBanNhap()
+    {
+        if (_hub?.State != HubConnectionState.Connected) return;
+        try
+        {
+            await _hub.InvokeAsync("EditingNhanVien", _nv);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Không đồng bộ được: {ex.Message}";
+        }
+    }
+
+    private async Task CapNhatNhanVien()
+    {
+        _error = null;
+        _dangGui = true;
+        try
+        {
+            await _hub!.InvokeAsync("UpdateNhanVien", _nv);
+            _nav.NavigateTo("/nhan-vien");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Không cập nhật được: {ex.Message}";
+        }
+        finally
+        {
+            _dangGui = false;
+        }
+    }
+
+    // Sự kiện SignalR chạy ngoài luồng render nên phải đi qua InvokeAsync
+    private Task CapNhat(Action thayDoi) => InvokeAsync(() =>
+    {
+        thayDoi();
+        StateHasChanged();
+    });
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hub is not null) await _hub.DisposeAsync();
+    }
+}
