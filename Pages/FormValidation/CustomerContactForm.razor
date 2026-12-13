@@ -1,0 +1,98 @@
+@page "/contact-form"
+
+<div class="container py-5">
+    <div class="card shadow-sm form-card mx-auto">
+        <div class="card-body p-4">
+            <h4 class="text-center mb-4">Customer Contact Form</h4>
+
+            @if (_successMessage != "")
+            {
+                <div class="alert alert-success">@_successMessage</div>
+            }
+
+            <EditForm Model="_contact" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full Name *</label>
+                    <InputText id="fullName" class="form-control" placeholder="Enter your full name"
+                               @bind-Value="_contact.FullName" />
+                    <ValidationMessage For="() => _contact.FullName" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <InputText id="email" class="form-control" placeholder="Enter your email"
+                               @bind-Value="_contact.Email" />
+                    <ValidationMessage For="() => _contact.Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="phoneNumber" class="form-label">Phone Number *</label>
+                    <InputText id="phoneNumber" type="tel" class="form-control" placeholder="Enter your phone number"
+                               @bind-Value="_contact.PhoneNumber" />
+                    <ValidationMessage For="() => _contact.PhoneNumber" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="address" class="form-label">Address</label>
+                    <InputText id="address" class="form-control" placeholder="Enter your address"
+                               @bind-Value="_contact.Address" />
+                    <ValidationMessage For="() => _contact.Address" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="message" class="form-label">Message *</label>
+                    <InputTextArea id="message" class="form-control" rows="4" placeholder="Enter your message"
+                                   @bind-Value="_contact.Message" />
+                    <ValidationMessage For="() => _contact.Message" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="service" class="form-label">Select Service *</label>
+                    <InputSelect id="service" class="form-select" @bind-Value="_contact.Service">
+                        <option value="">Choose...</option>
+                        @foreach (string service in _services)
+                        {
+                            <option value="@service">@service</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => _contact.Service" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputCheckbox id="agreeTerms" class="form-check-input" @bind-Value="_contact.AgreeTerms" />
+                    <label for="agreeTerms" class="form-check-label">I agree to the terms and conditions *</label>
+                    <ValidationMessage For="() => _contact.AgreeTerms" />
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Submit</button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private readonly List<string> _services = new()
+    {
+        "Web Development",
+        "Mobile Development",
+        "UI/UX Design",
+    };
+
+    private CustomerContactDTO _contact = new();
+
+    private string _successMessage = "";
+
+    private void HandleValidSubmit()
+    {
+        _successMessage = $"Cảm ơn {_contact.FullName}, chúng tôi đã nhận được tin nhắn của bạn!";
+        _contact = new CustomerContactDTO();
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        _successMessage = "";
+    }
+}
