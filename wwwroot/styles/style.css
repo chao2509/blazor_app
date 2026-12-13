@@ -167,3 +167,42 @@ section.resume-section .resume-section-content {
         width: 100%;
     }
 }
+
+/* ===== Form & Validation ===== */
+.form-card {
+    max-width: 36rem;
+}
+
+.validation-message {
+    color: var(--bs-danger);
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+/* Checkbox: thông báo lỗi nằm cùng dòng với nhãn */
+.form-check .validation-message {
+    display: inline;
+    margin-left: 0.25rem;
+}
+
+/* ===== Header: các tab luôn nằm trên 1 dòng, thiếu chỗ thì cuộn ngang ===== */
+@media (min-width: 576px) {
+    .navbar .navbar-collapse {
+        min-width: 0;
+    }
+
+    .navbar .header-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: thin;
+        /* Chiều cao cố định để thanh cuộn không làm header cao thêm (ResumeLayout chừa đúng 3.5rem) */
+        height: 2.5rem;
+        overflow-y: hidden;
+    }
+
+    .navbar .header-tabs .nav-link {
+        padding-top: 0.125rem;
+        padding-bottom: 0.125rem;
+    }
+}

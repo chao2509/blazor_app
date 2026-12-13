@@ -1,0 +1,114 @@
+@page "/course-registration"
+
+<div class="container py-5">
+    <div class="card shadow-sm form-card mx-auto">
+        <div class="card-body p-4">
+            <h4 class="text-center mb-4">Course Registration Form</h4>
+
+            @if (_successMessage != "")
+            {
+                <div class="alert alert-success">@_successMessage</div>
+            }
+
+            <EditForm Model="_registration" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full Name *</label>
+                    <InputText id="fullName" class="form-control" placeholder="Enter your full name"
+                               @bind-Value="_registration.FullName" />
+                    <ValidationMessage For="() => _registration.FullName" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <InputText id="email" class="form-control" placeholder="Enter your email"
+                               @bind-Value="_registration.Email" />
+                    <ValidationMessage For="() => _registration.Email" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="phoneNumber" class="form-label">Phone Number *</label>
+                    <InputText id="phoneNumber" type="tel" class="form-control" placeholder="Enter your phone number"
+                               @bind-Value="_registration.PhoneNumber" />
+                    <ValidationMessage For="() => _registration.PhoneNumber" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="course" class="form-label">Select Course *</label>
+                    <InputSelect id="course" class="form-select" @bind-Value="_registration.Course">
+                        <option value="">Choose...</option>
+                        @foreach (string course in _courses)
+                        {
+                            <option value="@course">@course</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="() => _registration.Course" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label d-block">Study Mode *</label>
+                    <InputRadioGroup @bind-Value="_registration.StudyMode">
+                        @foreach (string mode in _studyModes)
+                        {
+                            <div class="form-check form-check-inline">
+                                <InputRadio id="@mode" class="form-check-input" Value="mode" />
+                                <label for="@mode" class="form-check-label">@mode</label>
+                            </div>
+                        }
+                    </InputRadioGroup>
+                    <ValidationMessage For="() => _registration.StudyMode" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="startDate" class="form-label">Preferred Start Date *</label>
+                    <InputDate id="startDate" class="form-control" ParsingErrorMessage="Please select a start date."
+                               @bind-Value="_registration.StartDate" />
+                    <ValidationMessage For="() => _registration.StartDate" />
+                </div>
+
+                <div class="mb-3">
+                    <label for="comments" class="form-label">Comments or Notes</label>
+                    <InputTextArea id="comments" class="form-control" rows="4"
+                                   placeholder="Enter any additional information"
+                                   @bind-Value="_registration.Comments" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputCheckbox id="agreeTerms" class="form-check-input" @bind-Value="_registration.AgreeTerms" />
+                    <label for="agreeTerms" class="form-check-label">I agree to the terms and conditions *</label>
+                    <ValidationMessage For="() => _registration.AgreeTerms" />
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">Register</button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private readonly List<string> _courses = new()
+    {
+        "C# Basic",
+        "ASP.NET Core",
+        "Blazor",
+    };
+
+    private readonly List<string> _studyModes = new() { "Online", "Offline" };
+
+    private CourseRegistrationDTO _registration = new();
+
+    private string _successMessage = "";
+
+    private void HandleValidSubmit()
+    {
+        _successMessage = $"Đăng ký khóa {_registration.Course} thành công!";
+        _registration = new CourseRegistrationDTO();
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        _successMessage = "";
+    }
+}
