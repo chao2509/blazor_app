@@ -1,0 +1,100 @@
+@* Các ô nhập dùng chung cho trang Thêm và Sửa. Phải đặt bên trong EditForm. *@
+
+<div class="mb-3">
+    <label for="maNhanVien" class="form-label">Mã nhân viên</label>
+    <input id="maNhanVien" type="number" class="form-control" readonly="@MaReadOnly"
+           @bind="Model.MaNhanVien" @bind:after="() => Changed(nameof(NhanVienWSDTO.MaNhanVien))" />
+    <ValidationMessage For="() => Model.MaNhanVien" />
+</div>
+
+<div class="mb-3">
+    <label for="tenNhanVien" class="form-label">Tên nhân viên</label>
+    <input id="tenNhanVien" class="form-control" autocomplete="off"
+           @bind="Model.TenNhanVien" @bind:event="oninput"
+           @bind:after="() => Changed(nameof(NhanVienWSDTO.TenNhanVien))" />
+    <ValidationMessage For="() => Model.TenNhanVien" />
+</div>
+
+<div class="row">
+    <div class="col-sm-8 mb-3">
+        <label for="chucVu" class="form-label">Chức vụ</label>
+        <select id="chucVu" class="form-select" @bind="Model.ChucVu" @bind:after="CapNhatHeSo">
+            <option value="">Chọn chức vụ...</option>
+            @foreach (string chucVu in _heSo.Keys)
+            {
+                <option value="@chucVu">@chucVu</option>
+            }
+            @* Dữ liệu cũ trên API có chức vụ ngoài quy ước (DEV, HR...): giữ nguyên để không mất *@
+            @if (Model.ChucVu != "" && !_heSo.ContainsKey(Model.ChucVu))
+            {
+                <option value="@Model.ChucVu">@Model.ChucVu</option>
+            }
+        </select>
+        <ValidationMessage For="() => Model.ChucVu" />
+    </div>
+    <div class="col-sm-4 mb-3">
+        <label for="heSoChucVu" class="form-label">Hệ số</label>
+        <input id="heSoChucVu" type="number" class="form-control" readonly value="@Model.HeSoChucVu" />
+        <ValidationMessage For="() => Model.HeSoChucVu" />
+    </div>
+</div>
+
+<div class="mb-3">
+    <label for="luongCoBan" class="form-label">Lương cơ bản (đ)</label>
+    <input id="luongCoBan" type="number" class="form-control"
+           @bind="Model.LuongCoBan" @bind:event="oninput"
+           @bind:after="() => Changed(nameof(NhanVienWSDTO.LuongCoBan))" />
+    <ValidationMessage For="() => Model.LuongCoBan" />
+</div>
+
+<div class="mb-3">
+    <label for="soGioLam" class="form-label">Số giờ làm trong tháng</label>
+    <input id="soGioLam" type="number" class="form-control"
+           @bind="Model.SoGioLamTrongThang" @bind:event="oninput"
+           @bind:after="() => Changed(nameof(NhanVienWSDTO.SoGioLamTrongThang))" />
+    <ValidationMessage For="() => Model.SoGioLamTrongThang" />
+</div>
+
+@code {
+
+    private static readonly Dictionary<string, double> _heSo = new()
+    {
+        ["Sếp"] = 3,
+        ["Trưởng phòng"] = 2,
+        ["Nhân viên"] = 1,
+    };
+
+    [CascadingParameter]
+    private EditContext EditContext { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public NhanVienWSDTO Model { get; set; } = default!;
+
+    [Parameter]
+    public bool MaReadOnly { get; set; }
+
+    [Parameter]
+    public EventCallback OnChanged { get; set; }
+
+    private async Task CapNhatHeSo()
+    {
+        if (_heSo.TryGetValue(Model.ChucVu, out double heSo))
+        {
+            Model.HeSoChucVu = heSo;
+        }
+        else if (Model.ChucVu == "")
+        {
+            Model.HeSoChucVu = 0;
+        }
+
+        EditContext.NotifyFieldChanged(EditContext.Field(nameof(NhanVienWSDTO.HeSoChucVu)));
+        await Changed(nameof(NhanVienWSDTO.ChucVu));
+    }
+
+    // Input thường không tự báo cho EditContext nên phải gọi để validate lại ô vừa sửa
+    private async Task Changed(string fieldName)
+    {
+        EditContext.NotifyFieldChanged(EditContext.Field(fieldName));
+        await OnChanged.InvokeAsync();
+    }
+}

@@ -1,0 +1,79 @@
+@page "/them-nhan-vien"
+@using Microsoft.AspNetCore.SignalR.Client
+@inject NavigationManager _nav
+@implements IAsyncDisposable
+
+<div class="container py-5">
+    <div class="card shadow-sm form-card mx-auto">
+        <div class="card-body p-4">
+            <h4 class="text-center mb-4">Thêm nhân viên</h4>
+
+            @if (_error is not null)
+            {
+                <div class="alert alert-danger">@_error</div>
+            }
+
+            <EditForm Model="_nv" OnValidSubmit="Them">
+                <DataAnnotationsValidator />
+                <NhanVienFields Model="_nv" />
+
+                <button type="submit" class="btn btn-primary" disabled="@(!_sanSang || _dangGui)">Thêm</button>
+                <NavLink class="btn btn-light" href="/nhan-vien">Quay lại</NavLink>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private readonly NhanVienWSDTO _nv = new();
+    private HubConnection? _hub;
+    private bool _sanSang;
+    private bool _dangGui;
+    private string? _error;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        _hub = new HubConnectionBuilder()
+            .WithUrl(_nav.ToAbsoluteUri("/nhanvien-hub"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        try
+        {
+            await _hub.StartAsync();
+            _sanSang = true;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Không kết nối được Hub: {ex.Message}";
+        }
+        StateHasChanged();
+    }
+
+    private async Task Them()
+    {
+        _error = null;
+        _dangGui = true;
+        try
+        {
+            _error = await _hub!.InvokeAsync<string?>("InsertNhanVien", _nv);
+            if (_error is null) _nav.NavigateTo("/nhan-vien");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Không thêm được: {ex.Message}";
+        }
+        finally
+        {
+            _dangGui = false;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_hub is not null) await _hub.DisposeAsync();
+    }
+}
