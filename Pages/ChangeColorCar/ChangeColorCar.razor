@@ -1,0 +1,41 @@
+@page "/change-color-car"
+
+<div class="container py-5">
+    <h1>Bài tập</h1>
+
+    <h3 class="mt-4">Change color car</h3>
+    <div class="row">
+        <div class="col-12 col-md-5">
+            <img class="img-fluid" src="@_currentCar.Image" alt="@_currentCar.Name" />
+        </div>
+        <div class="col-12 col-md-7 mt-3 mt-md-0">
+            @foreach (CarColorDTO car in _cars)
+            {
+                <button class="btn @car.ButtonClass me-2 @(car.Name == _currentCar.Name ? "active" : "")"
+                        @onclick="@(() => ChangeColor(car))">@car.Name</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private readonly List<CarColorDTO> _cars = new()
+    {
+        new CarColorDTO { Name = "Red color", Image = "/img/cars/red-car.jpg", ButtonClass = "btn-danger" },
+        new CarColorDTO { Name = "Silver color", Image = "/img/cars/silver-car.jpg", ButtonClass = "btn-secondary" },
+        new CarColorDTO { Name = "Black color", Image = "/img/cars/black-car.jpg", ButtonClass = "btn-dark" },
+    };
+
+    private CarColorDTO _currentCar = default!;
+
+    protected override void OnInitialized()
+    {
+        _currentCar = _cars[2];
+    }
+
+    private void ChangeColor(CarColorDTO car)
+    {
+        _currentCar = car;
+    }
+}
