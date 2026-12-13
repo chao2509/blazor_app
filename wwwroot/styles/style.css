@@ -196,9 +196,9 @@ section.resume-section .resume-section-content {
         overflow-x: auto;
         white-space: nowrap;
         scrollbar-width: thin;
-        /* Chiều cao cố định để thanh cuộn không làm header cao thêm (ResumeLayout chừa đúng 3.5rem) */
         height: 2.5rem;
         overflow-y: hidden;
+        align-items: center;
     }
 
     .navbar .header-tabs .nav-link {
